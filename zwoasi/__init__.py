@@ -414,9 +414,13 @@ class Camera(object):
         self.close()
 
     def get_serial_number(self, id_):
-        """Retrieves the 16-character hexadecimal serial number for camera index ``id_``. Type :class:`str`.
+        """Retrieves the factory-assigned 16-character hexadecimal serial number for camera index ``id_``. Type :class:`str`.
 
-        :param id_: Camera index.
+        Unlike other :class:`Camera` methods, ``id_`` must be passed explicitly (e.g.
+        ``camera.get_serial_number(camera.id)``). Distinct from the user-programmable ID string accessed via
+        :func:`get_id`.
+
+        :param id_: Camera index (pass ``camera.id`` for this camera instance).
         :type id_: int"""
         serial = _ASI_SN()
         r = zwolib.ASIGetSerialNumber(id_, serial)
@@ -428,8 +432,10 @@ class Camera(object):
         """Retrieves static properties and capabilities of the camera. Type :class:`dict`.
 
         Includes sensor dimensions (``'MaxWidth'``, ``'MaxHeight'``), pixel size in micrometres (``'PixelSize'``),
-        bit depth (``'BitDepth'``), colour/Bayer flags (``'IsColorCam'``, ``'BayerPattern'``), ``'SupportedBins'``,
-        ``'SupportedVideoFormat'``, and USB3/cooler/trigger capability flags."""
+        bit depth (``'BitDepth'``), ``'ElecPerADU'``, ``'BayerPattern'``, ``'SupportedBins'``,
+        ``'SupportedVideoFormat'``, boolean capability flags (``'IsColorCam'``, ``'MechanicalShutter'``,
+        ``'IsCoolerCam'``, ``'IsUSB3Host'``, ``'IsUSB3Camera'``), and integer (``0``/``1``) capability fields
+        (``'IsTriggerCam'``, ``'ST4Port'``)."""
         return _get_camera_property(self.id)
 
     def get_num_controls(self):
@@ -498,7 +504,8 @@ class Camera(object):
     def get_camera_support_mode(self):
         """Retrieves the operating and trigger modes supported by the camera. Type :class:`dict`.
 
-        Returns a dictionary with key ``'SupportedCameraMode'`` mapping to a :class:`list` of ``ASI_MODE_*`` constants."""
+        Returns a dictionary with key ``'SupportedCameraMode'`` mapping to a 16-element :class:`list` of
+        ``ASI_MODE_*`` integer constants, where valid modes are terminated by ``ASI_MODE_END`` (``-1``)."""
         return _get_camera_support_mode(self.id)
 
     def get_camera_mode(self):
@@ -522,13 +529,13 @@ class Camera(object):
     def set_trigger_output_io_conf(self, pin, bPinHigh, iDelay, iDuration):
         """Configure an external trigger output I/O pin.
 
-        :param pin: Output pin constant (``ASI_TRIG_OUTPUT_PINA``, ``ASI_TRIG_OUTPUT_PINB``, or ``ASI_TRIG_OUTPUT_NONE``).
+        :param pin: Output pin constant (``ASI_TRIG_OUTPUT_PINA`` or ``ASI_TRIG_OUTPUT_PINB``).
         :type pin: int
         :param bPinHigh: Non-zero (``1``) for an active-high output signal, or ``0`` for active-low.
         :type bPinHigh: int
         :param iDelay: Delay between trigger event and output pulse in microseconds.
         :type iDelay: int
-        :param iDuration: Output pulse duration in microseconds (``<= 0`` keeps output active until exposure ends).
+        :param iDuration: Output pulse duration in microseconds (``<= 0`` disables trigger output on ``pin``).
         :type iDuration: int"""
         _set_trigger_output_io_conf(self.id, pin, bPinHigh, iDelay, iDuration)
 
