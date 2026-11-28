@@ -1,3 +1,4 @@
-include *.rst LICENSE \
-	zwoasi/examples/zwoasi_demo.py \
-	zwoasi/examples/binning_demo.py
+include *.rst LICENSE
+include misc/99-asi.rules
+include zwoasi/examples/legacy_headless_demos/*.py
+include zwoasi/examples/ide_friendly_demos/*.py
